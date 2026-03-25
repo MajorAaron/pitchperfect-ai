@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PitchPerfect AI — Sales Objection Trainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --surface2: #1a1a26;
+      --border: #2a2a3a;
+      --text: #e8e8f0;
+      --text-muted: #8888a0;
+      --accent: #6c5ce7;
+      --accent-light: #a29bfe;
+      --green: #00cec9;
+      --red: #fd79a8;
+      --orange: #fdcb6e;
+      --gradient: linear-gradient(135deg, #6c5ce7, #00cec9);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .glow-orb {
+      position: fixed;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.08;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-1 { background: #6c5ce7; top: -200px; left: -200px; }
+    .orb-2 { background: #00cec9; bottom: -200px; right: -200px; }
+
+    /* HEADER */
+    header {
+      position: relative;
+      z-index: 10;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      background: rgba(10,10,15,0.8);
+    }
+    .logo {
+      display: flex; align-items: center; gap: 12px;
+      font-weight: 800; font-size: 22px;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: var(--gradient);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-icon svg { width: 20px; height: 20px; fill: white; }
+    .nav-pills { display: flex; gap: 8px; }
+    .nav-pill {
+      padding: 8px 18px;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .nav-pill:hover, .nav-pill.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    /* MAIN LAYOUT */
+    .app-container {
+      position: relative;
+      z-index: 10;
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 30px 40px;
+    }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 50px 0 40px;
+    }
+    .hero h1 {
+      font-size: 48px;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .hero h1 span {
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 18px;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 30px;
+    }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+    }
+    .stat {
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+
+    /* SCREENS */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* SETUP SCREEN */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 30px;
+    }
+    .setup-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+    }
+    .setup-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .setup-card h3 .icon { font-size: 20px; }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      margin-bottom: 14px;
+      transition: border-color 0.3s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    textarea { resize: vertical; min-height: 80px; }
+    select option { background: var(--surface); }
+
+    .persona-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .persona-card {
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.3s;
+    }
+    .persona-card:hover { border-color: var(--accent-light); }
+    .persona-card.selected {
+      border-color: var(--accent);
+      background: rgba(108,92,231,0.1);
+    }
+    .persona-emoji { font-size: 28px; margin-bottom: 6px; }
+    .persona-name { font-size: 13px; font-weight: 600; }
+    .persona-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .difficulty-pills {
+      display: flex; gap: 10px;
+    }
+    .diff-pill {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.3s;
+    }
+    .diff-pill:hover { border-color: var(--accent-light); }
+    .diff-pill.selected { border-color: var(--accent); background: rgba(108,92,231,0.1); }
+
+    .btn-start {
+      display: block;
+      width: 100%;
+      margin-top: 24px;
+      padding: 16px;
+      background: var(--gradient);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.3s;
+    }
+    .btn-start:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(108,92,231,0.3);
+    }
+    .btn-start:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* CHAT SCREEN */
+    .chat-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 24px;
+      height: calc(100vh - 200px);
+    }
+    .chat-main {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .chat-header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chat-persona {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .chat-persona-avatar {
+      width: 40px; height: 40px;
+      background: var(--surface2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .chat-persona-info h4 { font-size: 14px; font-weight: 600; }
+    .chat-persona-info p { font-size: 12px; color: var(--text-muted); }
+    .btn-end {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--red);
+      background: transparent;
+      color: var(--red);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-end:hover { background: rgba(253,121,168,0.1); }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .message {
+      max-width: 80%;
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.6;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .message.buyer {
+      align-self: flex-start;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .message.seller {
+      align-self: flex-end;
+      background: rgba(108,92,231,0.15);
+      border: 1px solid rgba(108,92,231,0.3);
+      border-bottom-right-radius: 4px;
+    }
+    .message-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .message.buyer .message-label { color: var(--red); }
+    .message.seller .message-label { color: var(--accent-light); }
+    .typing-indicator {
+      display: flex; gap: 4px; padding: 8px 0;
+    }
+    .typing-dot {
+      width: 8px; height: 8px;
+      background: var(--text-muted);
+      border-radius: 50%;
+      animation: typing 1.2s infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typing {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-8px); opacity: 1; }
+    }
+
+    .chat-input-area {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex; gap: 12px;
+    }
+    .chat-input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      margin-bottom: 0;
+    }
+    .chat-input:focus { outline: none; border-color: var(--accent); }
+    .btn-send {
+      padding: 12px 24px;
+      background: var(--gradient);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .btn-send:hover { transform: scale(1.05); }
+    .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* SIDEBAR */
+    .chat-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .sidebar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .sidebar-card h4 {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .score-ring {
+      width: 100px; height: 100px;
+      margin: 0 auto 12px;
+      position: relative;
+    }
+    .score-ring svg { transform: rotate(-90deg); }
+    .score-ring-value {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 28px;
+      font-weight: 800;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .metric-row:last-child { border-bottom: none; }
+    .metric-label { font-size: 13px; color: var(--text-muted); }
+    .metric-value { font-size: 14px; font-weight: 700; }
+    .metric-good { color: var(--green); }
+    .metric-warn { color: var(--orange); }
+    .metric-bad { color: var(--red); }
+
+    .tip-box {
+      background: rgba(108,92,231,0.08);
+      border: 1px solid rgba(108,92,231,0.2);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--accent-light);
+    }
+    .tip-box strong { color: var(--text); }
+
+    /* RESULTS SCREEN */
+    .results-container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .results-header {
+      text-align: center;
+      padding: 40px 0;
+    }
+    .results-header h2 { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+    .results-header p { color: var(--text-muted); }
+    .final-score {
+      width: 160px; height: 160px;
+      margin: 30px auto;
+      position: relative;
+    }
+    .final-score svg { transform: rotate(-90deg); }
+    .final-score-value {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+    .final-score-number {
+      font-size: 48px;
+      font-weight: 900;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .final-score-label { font-size: 12px; color: var(--text-muted); }
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 30px 0;
+    }
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .result-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+    .result-bar {
+      height: 8px;
+      background: var(--surface2);
+      border-radius: 4px;
+      margin: 8px 0;
+      overflow: hidden;
+    }
+    .result-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 1s ease;
+    }
+    .feedback-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin: 24px 0;
+    }
+    .feedback-section h3 { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+    .feedback-text {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text-muted);
+    }
+    .btn-restart {
+      display: block;
+      width: 300px;
+      margin: 30px auto;
+      padding: 16px;
+      background: var(--gradient);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    @media (max-width: 900px) {
+      .setup-grid { grid-template-columns: 1fr; }
+      .chat-layout { grid-template-columns: 1fr; }
+      .chat-sidebar { display: none; }
+      .hero h1 { font-size: 32px; }
+      .app-container { padding: 20px; }
+      header { padding: 16px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      PitchPerfect AI
+    </div>
+    <div class="nav-pills">
+      <button class="nav-pill active" onclick="showScreen('setup')">Practice</button>
+      <button class="nav-pill" onclick="showScreen('history')">History</button>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <!-- SETUP SCREEN -->
+    <div class="screen active" id="screen-setup">
+      <div class="hero">
+        <h1>Master Every <span>Sales Objection</span></h1>
+        <p>Practice handling real-world buyer objections with AI-powered role-play. Get scored, coached, and close more deals.</p>
+        <div class="hero-stats">
+          <div class="stat">
+            <div class="stat-value">67%</div>
+            <div class="stat-label">Reps miss quota</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">5.4x</div>
+            <div class="stat-label">ROI on training</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">$5.7B</div>
+            <div class="stat-label">Training market</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-grid">
+        <div class="setup-card">
+          <h3><span class="icon">🎯</span> Your Product</h3>
+          <label>Product / Service Name</label>
+          <input type="text" id="productName" placeholder="e.g. CloudSync Pro">
+          <label>What does it do? (1-2 sentences)</label>
+          <textarea id="productDesc" placeholder="e.g. Enterprise cloud backup solution with real-time sync and 99.99% uptime SLA"></textarea>
+          <label>Price Point</label>
+          <input type="text" id="pricePoint" placeholder="e.g. $299/month per seat">
+          <label>Target Industry</label>
+          <select id="industry">
+            <option value="SaaS / Technology">SaaS / Technology</option>
+            <option value="Healthcare">Healthcare</option>
+            <option value="Financial Services">Financial Services</option>
+            <option value="E-commerce / Retail">E-commerce / Retail</option>
+            <option value="Manufacturing">Manufacturing</option>
+            <option value="Real Estate">Real Estate</option>
+            <option value="Education">Education</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="setup-card">
+          <h3><span class="icon">🎭</span> Buyer Persona</h3>
+          <label>Select who you're selling to:</label>
+          <div class="persona-grid">
+            <div class="persona-card" data-persona="cto" onclick="selectPersona(this)">
+              <div class="persona-emoji">👨‍💻</div>
+              <div class="persona-name">CTO</div>
+              <div class="persona-desc">Technical & skeptical</div>
+            </div>
+            <div class="persona-card" data-persona="cfo" onclick="selectPersona(this)">
+              <div class="persona-emoji">💼</div>
+              <div class="persona-name">CFO</div>
+              <div class="persona-desc">Budget-focused</div>
+            </div>
+            <div class="persona-card" data-persona="ceo" onclick="selectPersona(this)">
+              <div class="persona-emoji">👔</div>
+              <div class="persona-name">CEO</div>
+              <div class="persona-desc">Big picture thinker</div>
+            </div>
+            <div class="persona-card" data-persona="procurement" onclick="selectPersona(this)">
+              <div class="persona-emoji">📋</div>
+              <div class="persona-name">Procurement</div>
+              <div class="persona-desc">Process-driven</div>
+            </div>
+            <div class="persona-card" data-persona="enduser" onclick="selectPersona(this)">
+              <div class="persona-emoji">🙋</div>
+              <div class="persona-name">End User</div>
+              <div class="persona-desc">Wants simplicity</div>
+            </div>
+            <div class="persona-card" data-persona="champion" onclick="selectPersona(this)">
+              <div class="persona-emoji">⭐</div>
+              <div class="persona-name">Champion</div>
+              <div class="persona-desc">Internal advocate</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-card" style="grid-column: 1 / -1;">
+          <h3><span class="icon">⚡</span> Difficulty</h3>
+          <div class="difficulty-pills">
+            <div class="diff-pill" data-diff="easy" onclick="selectDifficulty(this)">
+              🟢 Warm Lead<br><span style="font-weight:400;font-size:11px;color:var(--text-muted)">Light pushback, mostly curious</span>
+            </div>
+            <div class="diff-pill selected" data-diff="medium" onclick="selectDifficulty(this)">
+              🟡 Tough Prospect<br><span style="font-weight:400;font-size:11px;color:var(--text-muted)">Real objections, needs convincing</span>
+            </div>
+            <div class="diff-pill" data-diff="hard" onclick="selectDifficulty(this)">
+              🔴 Hostile Buyer<br><span style="font-weight:400;font-size:11px;color:var(--text-muted)">Aggressive, locked-in competitor</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="btn-start" onclick="startSession()">🎙️ Start Practice Session</button>
+    </div>
+
+    <!-- CHAT SCREEN -->
+    <div class="screen" id="screen-chat">
+      <div class="chat-layout">
+        <div class="chat-main">
+          <div class="chat-header">
+            <div class="chat-persona">
+              <div class="chat-persona-avatar" id="chatAvatar">💼</div>
+              <div class="chat-persona-info">
+                <h4 id="chatPersonaName">CFO — Sarah Mitchell</h4>
+                <p id="chatPersonaRole">VP Finance at TechCorp • Tough Prospect</p>
+              </div>
+            </div>
+            <button class="btn-end" onclick="endSession()">End Session</button>
+          </div>
+          <div class="chat-messages" id="chatMessages"></div>
+          <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Type your response..." onkeypress="if(event.key==='Enter')sendMessage()">
+            <button class="btn-send" id="btnSend" onclick="sendMessage()">Send</button>
+          </div>
+        </div>
+        <div class="chat-sidebar">
+          <div class="sidebar-card">
+            <h4>Live Score</h4>
+            <div class="score-ring">
+              <svg width="100" height="100" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--surface2)" stroke-width="8"/>
+                <circle cx="50" cy="50" r="42" fill="none" stroke="url(#grad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264" id="scoreCircle"/>
+                <defs><linearGradient id="grad"><stop offset="0%" stop-color="#6c5ce7"/><stop offset="100%" stop-color="#00cec9"/></linearGradient></defs>
+              </svg>
+              <div class="score-ring-value" id="liveScore">--</div>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Empathy</span>
+              <span class="metric-value metric-good" id="metricEmpathy">--</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Reframe</span>
+              <span class="metric-value metric-warn" id="metricReframe">--</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Value Prop</span>
+              <span class="metric-value metric-good" id="metricValue">--</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Close Attempt</span>
+              <span class="metric-value metric-warn" id="metricClose">--</span>
+            </div>
+          </div>
+          <div class="sidebar-card">
+            <h4>AI Coach Tip</h4>
+            <div class="tip-box" id="coachTip">
+              <strong>Getting started:</strong> Listen to the buyer's objection carefully. Acknowledge their concern before responding.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div class="screen" id="screen-results">
+      <div class="results-container">
+        <div class="results-header">
+          <h2>Session Complete</h2>
+          <p>Here's how you performed in this practice round</p>
+        </div>
+        <div class="final-score">
+          <svg width="160" height="160" viewBox="0 0 160 160">
+            <circle cx="80" cy="80" r="68" fill="none" stroke="var(--surface2)" stroke-width="10"/>
+            <circle cx="80" cy="80" r="68" fill="none" stroke="url(#grad2)" stroke-width="10" stroke-linecap="round" stroke-dasharray="427" stroke-dashoffset="427" id="finalCircle"/>
+            <defs><linearGradient id="grad2"><stop offset="0%" stop-color="#6c5ce7"/><stop offset="100%" stop-color="#00cec9"/></linearGradient></defs>
+          </svg>
+          <div class="final-score-value">
+            <div class="final-score-number" id="finalScoreNum">0</div>
+            <div class="final-score-label">OVERALL</div>
+          </div>
+        </div>
+        <div class="results-grid" id="resultsGrid"></div>
+        <div class="feedback-section">
+          <h3>AI Coach Feedback</h3>
+          <div class="feedback-text" id="feedbackText">Loading analysis...</div>
+        </div>
+        <button class="btn-restart" onclick="showScreen('setup')">🔄 Practice Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State
+    let state = {
+      persona: 'cfo',
+      difficulty: 'medium',
+      messages: [],
+      scores: { empathy: 0, reframe: 0, value: 0, close: 0 },
+      exchangeCount: 0
+    };
+
+    const personaNames = {
+      cto: { emoji: '👨‍💻', name: 'CTO — Marcus Chen', role: 'VP Engineering' },
+      cfo: { emoji: '💼', name: 'CFO — Sarah Mitchell', role: 'VP Finance' },
+      ceo: { emoji: '👔', name: 'CEO — James Whitaker', role: 'Chief Executive' },
+      procurement: { emoji: '📋', name: 'Procurement — Lisa Nguyen', role: 'Head of Procurement' },
+      enduser: { emoji: '🙋', name: 'End User — David Park', role: 'Senior Analyst' },
+      champion: { emoji: '⭐', name: 'Champion — Rachel Torres', role: 'Dept Manager' }
+    };
+
+    function selectPersona(el) {
+      document.querySelectorAll('.persona-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      state.persona = el.dataset.persona;
+    }
+
+    function selectDifficulty(el) {
+      document.querySelectorAll('.diff-pill').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      state.difficulty = el.dataset.diff;
+    }
+
+    function showScreen(name) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(`screen-${name}`).classList.add('active');
+      document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+      if (name === 'setup') document.querySelectorAll('.nav-pill')[0].classList.add('active');
+    }
+
+    async function startSession() {
+      const product = document.getElementById('productName').value.trim();
+      const desc = document.getElementById('productDesc').value.trim();
+      if (!product || !desc) {
+        alert('Please fill in your product name and description.');
+        return;
+      }
+
+      state.messages = [];
+      state.scores = { empathy: 0, reframe: 0, value: 0, close: 0 };
+      state.exchangeCount = 0;
+
+      const p = personaNames[state.persona];
+      document.getElementById('chatAvatar').textContent = p.emoji;
+      document.getElementById('chatPersonaName').textContent = p.name;
+      document.getElementById('chatPersonaRole').textContent = `${p.role} • ${state.difficulty === 'easy' ? 'Warm Lead' : state.difficulty === 'medium' ? 'Tough Prospect' : 'Hostile Buyer'}`;
+
+      document.getElementById('chatMessages').innerHTML = '';
+      updateScoreDisplay();
+      showScreen('chat');
+
+      // Get opening objection from AI
+      await getBuyerResponse(null);
+    }
+
+    async function getBuyerResponse(sellerMessage) {
+      const product = document.getElementById('productName').value;
+      const desc = document.getElementById('productDesc').value;
+      const price = document.getElementById('pricePoint').value;
+      const industry = document.getElementById('industry').value;
+
+      showTyping();
+
+      const payload = {
+        product, description: desc, price, industry,
+        persona: state.persona,
+        difficulty: state.difficulty,
+        messages: state.messages,
+        sellerMessage,
+        exchangeCount: state.exchangeCount
+      };
+
+      try {
+        const res = await fetch('/.netlify/functions/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        hideTyping();
+
+        if (data.buyerResponse) {
+          addMessage('buyer', data.buyerResponse);
+          state.messages.push({ role: 'buyer', content: data.buyerResponse });
+        }
+        if (data.scores) {
+          state.scores = data.scores;
+          updateScoreDisplay();
+        }
+        if (data.tip) {
+          document.getElementById('coachTip').innerHTML = data.tip;
+        }
+        if (data.sessionEnd) {
+          setTimeout(() => endSession(), 1000);
+        }
+      } catch (err) {
+        hideTyping();
+        addMessage('buyer', "I'm running short on time. Let's pick this up later. [AI connection issue — please try again]");
+      }
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      input.value = '';
+      addMessage('seller', msg);
+      state.messages.push({ role: 'seller', content: msg });
+      state.exchangeCount++;
+
+      document.getElementById('btnSend').disabled = true;
+      await getBuyerResponse(msg);
+      document.getElementById('btnSend').disabled = false;
+      input.focus();
+    }
+
+    function addMessage(role, content) {
+      const el = document.createElement('div');
+      el.className = `message ${role}`;
+      const label = role === 'buyer' ? 'BUYER' : 'YOU';
+      el.innerHTML = `<div class="message-label">${label}</div>${content}`;
+      document.getElementById('chatMessages').appendChild(el);
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function showTyping() {
+      const el = document.createElement('div');
+      el.id = 'typingIndicator';
+      el.className = 'message buyer';
+      el.innerHTML = '<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+      document.getElementById('chatMessages').appendChild(el);
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+    function hideTyping() {
+      const el = document.getElementById('typingIndicator');
+      if (el) el.remove();
+    }
+
+    function updateScoreDisplay() {
+      const avg = Math.round((state.scores.empathy + state.scores.reframe + state.scores.value + state.scores.close) / 4);
+      document.getElementById('liveScore').textContent = avg || '--';
+      const offset = 264 - (264 * (avg / 100));
+      document.getElementById('scoreCircle').style.strokeDashoffset = avg ? offset : 264;
+
+      ['empathy', 'reframe', 'value', 'close'].forEach(k => {
+        const el = document.getElementById(`metric${k.charAt(0).toUpperCase() + k.slice(1)}`);
+        const val = state.scores[k];
+        el.textContent = val ? `${val}%` : '--';
+        el.className = `metric-value ${val >= 70 ? 'metric-good' : val >= 40 ? 'metric-warn' : 'metric-bad'}`;
+      });
+    }
+
+    async function endSession() {
+      showScreen('results');
+
+      const avg = Math.round((state.scores.empathy + state.scores.reframe + state.scores.value + state.scores.close) / 4);
+      document.getElementById('finalScoreNum').textContent = avg;
+
+      const circleOffset = 427 - (427 * (avg / 100));
+      setTimeout(() => {
+        document.getElementById('finalCircle').style.strokeDashoffset = circleOffset;
+        document.getElementById('finalCircle').style.transition = 'stroke-dashoffset 1.5s ease';
+      }, 100);
+
+      const categories = [
+        { name: 'Empathy & Active Listening', score: state.scores.empathy, color: '#6c5ce7' },
+        { name: 'Objection Reframing', score: state.scores.reframe, color: '#00cec9' },
+        { name: 'Value Proposition', score: state.scores.value, color: '#fdcb6e' },
+        { name: 'Close Technique', score: state.scores.close, color: '#fd79a8' }
+      ];
+
+      document.getElementById('resultsGrid').innerHTML = categories.map(c => `
+        <div class="result-card">
+          <h4>${c.name}</h4>
+          <div style="display:flex;justify-content:space-between;font-size:14px;">
+            <span style="color:var(--text-muted)">Score</span>
+            <span style="font-weight:700;color:${c.color}">${c.score}%</span>
+          </div>
+          <div class="result-bar">
+            <div class="result-bar-fill" style="width:${c.score}%;background:${c.color}"></div>
+          </div>
+        </div>
+      `).join('');
+
+      // Get final feedback
+      try {
+        const res = await fetch('/.netlify/functions/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            messages: state.messages,
+            scores: state.scores,
+            persona: state.persona,
+            difficulty: state.difficulty,
+            product: document.getElementById('productName').value
+          })
+        });
+        const data = await res.json();
+        document.getElementById('feedbackText').innerHTML = data.feedback || 'Great practice session! Keep refining your objection handling skills.';
+      } catch (err) {
+        document.getElementById('feedbackText').textContent = 'Session complete. Great practice — keep working on reframing objections into value discussions.';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "pitchperfect-ai",
+  "version": "1.0.0",
+  "description": "AI-Powered Sales Objection Handler & Role-Play Trainer",
+  "scripts": {
+    "build": "echo 'Static site - no build step'",
+    "deploy": "netlify deploy --prod --dir=public"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
